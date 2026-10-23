@@ -776,6 +776,13 @@ SIN_MUTACION = {
         "falta saberlo — si es permanente insistira, y la ronda lo sube a ROJO sola a los dos dias "
         "CON ronda. El test tambien fija la linea entre las dos casillas: cero repos publicos SI "
         "es ROJO, porque ahi gh ha contestado, y ha contestado algo imposible.",
+    "ci-sin-frenazo":
+        "no se muta creando un fichero: pregunta a GitHub por la duracion de las corridas en verde de cada "
+        "repo publico, y un artefacto en disco no cambia lo que GitHub conteste. Su cambio de color lo cubre "
+        "tests/test_ci_sin_frenazo.py, que le falsifica la respuesta de `gh`: ROJO con un frenazo de verdad "
+        "(el caso real, 181 s frente a 90 de mediana, nombrando repo y workflow), VERDE con el ruido de un job "
+        "corto, con la cola de espera, con una corrida roja y sin historia con que comparar, y MUDO cuando gh "
+        "no contesta.",
     "exenciones-no-suben":
         "no se muta creando un fichero: su veredicto sale de leer SIN_MUTACION EN MEMORIA, asi que "
         "un artefacto en disco no le cambia de color. Y si — se cuenta a si mismo entre los exentos, que "
@@ -968,6 +975,19 @@ def ci_de_los_publicos_en_verde() -> tuple:
                    timeout=900, corte=240)
 
 
+def ci_sin_frenazo() -> tuple:
+    """La ultima CI en verde de cada repo publico no tarda mucho mas que las suyas de siempre.
+
+    Nace el 2026-10-23, la tercera capa de la propuesta de tests que le llego a G (G-32, las skills
+    test-audit y test-performance, el hook test_por_caso): una suite que engorda no falla, va
+    tardando un poco mas cada vez y nadie lo ve. Nace ROJA: la CI de este mismo repo tardo 181 s
+    frente a 90 s de mediana.
+
+    Delega en scripts/aceptaciones/ci_sin_frenazo.py.
+    """
+    return _delega("ci_sin_frenazo.py", "la CI va a su ritmo de siempre", timeout=900, corte=240)
+
+
 def sabotaje_del_cableado() -> tuple:
     """Ninguna pieza del tablero puede quedarse INCAPAZ DE PONERSE ROJA sin que nadie lo note.
 
@@ -1056,6 +1076,7 @@ COMPROBADORES = {
     "nada-vive-solo-fuera-de-main": nada_vive_solo_fuera_de_main,
     "sabotaje-del-cableado": sabotaje_del_cableado,
     "ci-de-los-publicos-en-verde": ci_de_los_publicos_en_verde,
+    "ci-sin-frenazo": ci_sin_frenazo,
     "exenciones-no-suben": exenciones_no_suben,
     "piezas-compartidas-al-dia": piezas_compartidas_al_dia,
     "escaparate-sin-rutas-de-casa": escaparate_sin_rutas_de_casa,
