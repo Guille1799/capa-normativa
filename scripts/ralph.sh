@@ -185,7 +185,7 @@ for i in $(seq 1 "$MAX"); do
   ITER_TMP="$(mktemp)"
   # Filtra el aviso cosmético "Permission mode forced to default" (allowedTools gestiona los permisos;
   # no es un error). --line-buffered para no romper el streaming en vivo. PIPESTATUS[0] = claude.
-  timeout "$ITER_TIMEOUT" claude -p "$PROMPT" --dangerously-skip-permissions \
+  timeout "$ITER_TIMEOUT" claude -p "$PROMPT" --dangerously-skip-permissions --settings "$HOME/.claude/settings-robot.json" \
       --allowedTools "Read Write Edit Bash Grep Glob" 2>&1 \
       | grep --line-buffered -v "Permission mode forced to default" \
       | tee -a "$RUNLOG" | tee "$ITER_TMP"
