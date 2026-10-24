@@ -340,6 +340,33 @@ def _ficha_completa(cuerpo: str) -> str | None:
     return None
 
 
+#: El techo de lo que frena a cada sesion: los hooks y los pre-commit (G, 2026-10-25, «haz a b c y d»). Se escribe en
+#: el censo como `**Techo:** N`. Es un TRINQUETE: el numero vivo tiene que ser EXACTAMENTE N. Uno nuevo sin retirar
+#: otro pone el censo rojo; uno retirado tambien, hasta que se baja el techo, para que su hueco no quede libre para el
+#: siguiente. Subirlo se puede, pero es una edicion a la vista en este fichero, con su porque, no un efecto lateral.
+#: Lo que lo motivo, medido ese dia: el registro de fallos tenia 9 clases que volvian CON su guarda puesta.
+_TECHO = re.compile(r"^\*\*Techo:\*\*\s*(\d+)\b", re.M)
+_FRENAN = ("hook:", "pre-commit:")
+
+
+def techo_de_lo_que_frena(vivos: list[str]) -> str | None:
+    """None si el numero de hooks y pre-commit vivos es el techo del censo; si no, que pasa y que hacer."""
+    frenan = [g for g in vivos if g.startswith(_FRENAN)]
+    texto = CENSO.read_text(encoding="utf-8", errors="replace") if CENSO.exists() else ""
+    m = _TECHO.search(texto)
+    if not m:
+        return (f"hay {len(frenan)} hooks y pre-commit y {CENSO.name} no tiene `**Techo:** N`: sin techo, "
+                "cada fallo trae una guarda nueva y ninguna se va") if frenan else None
+    techo = int(m.group(1))
+    if len(frenan) > techo:
+        return (f"{len(frenan)} hooks y pre-commit vivos y el techo es {techo}: retira uno antes de anadir otro, o "
+                f"sube el techo en {CENSO.name} diciendo por que")
+    if len(frenan) < techo:
+        return (f"{len(frenan)} hooks y pre-commit vivos y el techo es {techo}: baja el techo a {len(frenan)}, "
+                "para que lo retirado no deje hueco al siguiente")
+    return None
+
+
 def censo_de_guardianes() -> tuple[bool, str]:
     vivos, rotas = guardianes()
     if rotas:
@@ -377,6 +404,10 @@ def censo_de_guardianes() -> tuple[bool, str]:
                            + (" ..." if len(sobran) > 4 else ""))
         return False, (f"{len(vivos) - len(faltan) - len(flojas)}/{len(vivos)} guardianes descritos en "
                        f"{CENSO.name}. " + " · ".join(detalle))
+
+    pega_techo = techo_de_lo_que_frena(vivos)
+    if pega_techo:
+        return False, pega_techo
 
     return True, (f"los {len(vivos)} guardianes vivos tienen ficha, con su tipo y con lo que se rompe "
                   f"si mueren; y las {len(fichas)} fichas nombran algo que existe hoy")
