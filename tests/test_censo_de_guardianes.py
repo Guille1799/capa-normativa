@@ -224,7 +224,8 @@ def test_contra_la_maquina_real_enumera_las_cuatro_familias():
     assert not rotas, f"fuentes que no se pudieron enumerar: {rotas}"
     familias = {g.split(":")[0] for g in vivos}
     assert familias == {"hook", "tarea", "pre-commit", "tablero", "servicio"}, familias
-    minimo = {"servicio": 3}  # los tres de Servy (2026-10-16); el resto, cinco como poco
+    # los tres de Servy (2026-10-16); los cuatro tableros que quedan en la ronda (limpieza 26-oct); el resto, cinco
+    minimo = {"servicio": 3, "tablero": 4}
     for familia in familias:
         assert sum(1 for g in vivos if g.startswith(familia + ":")) >= minimo.get(familia, 5), \
             f"{familia} sospechosamente vacia"
