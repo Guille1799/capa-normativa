@@ -131,12 +131,12 @@ def test_rojo_con_informe_sin_fecha():
     assert "cuando termino" in motivo
 
 
-@pytest.mark.parametrize("corridos", [0, 1, 6])
+@pytest.mark.parametrize("corridos", [0, 1, RONDA.SUELO_TABLEROS - 1])
 def test_rojo_con_cero_tableros_descubiertos(corridos):
     """**No aprueba en vacío.** Cero tableros no es «todo verde», es «no he mirado nada».
 
     Es el modo de fallo más caro de un guarda, porque su silencio se lee como buenas noticias, y
-    por eso va parametrizado hasta el suelo: seis de siete tampoco vale.
+    por eso va parametrizado hasta el suelo: uno menos que el suelo tampoco vale.
     """
     flojo = _informe(corridos=corridos, tableros=_informe()["tableros"][:corridos])
     ok, motivo = RONDA.veredicto(flojo, AHORA, ARRANQUE_FRESCO)
@@ -678,13 +678,13 @@ def test_un_tablero_nuevo_sale_denunciado_como_huerfano(tmp_path):
 
 
 def test_un_tablero_declarado_que_desaparece_sale_como_ausente(tmp_path):
-    subrutas = [s for _, s, _ in RONDA._TABLEROS if not s.startswith("cn-ralph")]
+    subrutas = [s for _, s, _ in RONDA._TABLEROS if not s.startswith("jh-ralph")]
     raiz = _arbol_de_mentira(tmp_path, subrutas)
     m = _cargar(RONDA_PROYECTOS=raiz)
     vigilados, ausentes, _ = m.descubrir()
     # Se quita UNO de los declarados, asi que quedan todos menos ese.
     assert len(vigilados) == len(RONDA._TABLEROS) - 1
-    assert ausentes == ["cn-ralph (cn-ralph)"]
+    assert ausentes == ["jh-ralph (jh-ralph)"]
 
 
 def test_las_carpetas_excluidas_no_salen_como_huerfanas(tmp_path):

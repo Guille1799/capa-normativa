@@ -120,6 +120,15 @@ BAJAS_DE_TABLEROS = {
                  "el worktree del bucle ya no existe: eu-political-observatory pasa a trabajarse a"
                  " mano por decision de G, y desde ese dia lo vigila pytest en cada push"
                  " (.github/workflows/tests.yml de ese repo), una guarda que viaja con el repo"),
+    "cn-ralph": ("2026-10-26",
+                 "limpieza del 26-oct: su tablero duplica al de capa-normativa (mismo repo, el robot"
+                 " Ralph ya esta apagado) y cuesta tiempo de ronda; el repo no se toca"),
+    "pw-ralph": ("2026-10-26",
+                 "limpieza del 26-oct: su tablero duplica al de ponerse_wenorro (mismo repo, el robot"
+                 " Ralph ya esta apagado) y cuesta tiempo de ronda; el repo no se toca"),
+    "mcp-ralph": ("2026-10-26",
+                  "limpieza del 26-oct: su tablero duplica al de mcp_smart_context (mismo repo, el"
+                  " robot Ralph ya esta apagado) y cuesta tiempo de ronda; el repo no se toca"),
 }
 
 #: Mínimo del motivo de una baja, el mismo que usa mcp_smart_context para las suyas: por debajo
@@ -162,7 +171,8 @@ MUDO = chr(0x26AA)
 #: otro sitio.
 _TABLEROS = (
     ("capa-normativa", "capa-normativa", None),
-    ("cn-ralph", "cn-ralph", None),
+    # `cn-ralph`, `mcp-ralph` y `pw-ralph` salieron el 2026-10-26 (baja en `BAJAS_DE_TABLEROS`):
+    # duplicaban el tablero de su repo principal y daban la mitad del tiempo de la ronda.
     # `eu-ralph` estuvo aquí hasta el 2026-09-15. Se retira porque el worktree ya no existe:
     # `eu-political-observatory` pasa a trabajarse a mano, por decisión de G. Su tablero llevaba
     # muerto desde el 2026-08-31 por un efecto colateral que merece quedarse escrito —al limpiar
@@ -170,10 +180,8 @@ _TABLEROS = (
     # ficheros—, y eu no se queda sin vigilancia: desde el 2026-09-15 corre pytest en cada push
     # (.github/workflows/tests.yml en ese repo), que es una guarda que además VIAJA con el repo.
     # Su salida está declarada en `BAJAS_DE_TABLEROS`; sin esa línea, `censo_en_regla` sale ROJO.
-    ("mcp-ralph", "mcp-ralph", None),
     ("mcp_smart_context", "mcp_smart_context", "venv/Scripts/python.exe"),
     ("ponerse_wenorro", "ponerse_wenorro/backend", "venv/Scripts/python.exe"),
-    ("pw-ralph", "pw-ralph/backend", "venv/Scripts/python.exe"),
     # Anadido el 2026-08-26. Faltaba, y no era inocuo: `jh-ralph` lleva corriendo cada
     # noche a las 02:00 desde hace dias, con 8 comprobadores propios que NADIE miraba.
     # Se declara el worktree del BUCLE, no el checkout humano, igual que `pw-ralph`.
@@ -217,7 +225,13 @@ _REPOS_NO_VIGILADOS = {
 #: FANTASMA: una excepción que protege algo que no existe y despista a quien la lea.
 #:
 #: Lo cazó `test_los_excluidos_declarados_existen_de_verdad`, que existe exactamente para esto.
-_CARPETAS_NO_VIGILADAS: dict[str, str] = {}
+_CARPETAS_NO_VIGILADAS: dict[str, str] = {
+    # Desde el 2026-10-26 (limpieza): sus repos SÍ están vigilados por otra carpeta y estas tres
+    # copias del tablero duplicaban a su principal. Siguen en el disco; sin esto saldrían huérfanas.
+    "cn-ralph": "duplica a capa-normativa; baja en BAJAS_DE_TABLEROS (2026-10-26)",
+    "mcp-ralph": "duplica a mcp_smart_context; baja en BAJAS_DE_TABLEROS (2026-10-26)",
+    "pw-ralph": "duplica a ponerse_wenorro; baja en BAJAS_DE_TABLEROS (2026-10-26)",
+}
 
 
 # ── descubrir ────────────────────────────────────────────────────────────────────────────────
