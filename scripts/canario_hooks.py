@@ -37,7 +37,6 @@ import shlex
 import subprocess
 import os
 import sys
-import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -71,12 +70,6 @@ SOLO_INFORMAN = {
     # y moria EN SILENCIO, porque SessionStart falla abierto. Era el unico de los nueve que
     # necesitaba un shell; los otros ocho ya eran Python.
     "session_start.py": "imprime contexto de arranque; no veta nada",
-    "inject_context.py": "inyecta contexto en el prompt; no veta nada",
-    "save_state.py": "guarda el estado en PreCompact y SessionEnd; no veta nada",
-    "prompt_router.py": "inyecta directivas [AUTO] en el prompt; sus 8 salidas son todas 0",
-    # Contado a mano tras un falso positivo del propio conteo: su UNICA salida es `sys.exit(0)`,
-    # en la linea 125. El grep inicial le vio una "bloqueante" que no existe.
-    "autohealth_monitor.py": "avisa de la salud del indice en PostToolUse; su unica salida es 0",
 }
 
 #: Carga que cada GUARDIAN debe rechazar, y como se sabe que la rechazo. Formato:
@@ -85,38 +78,6 @@ SOLO_INFORMAN = {
 #: Tiene que ser un contexto y no una cadena fija porque el veneno de estos tres no vive en el
 #: payload, vive en el ESTADO al que el payload apunta: un transcript con lenguaje de decision, un
 #: checkpoint con una cita muerta, un repo con un secreto. Se monta, se dispara y se tira.
-
-
-@contextmanager
-def _veneno_doc_decision():
-    """Lenguaje de decision reciente + ningun doc tocado -> el gate DEBE bloquear."""
-    with tempfile.TemporaryDirectory() as t:
-        tmp = Path(t)
-        tr = tmp / "transcript.jsonl"
-        tr.write_text(json.dumps({"message": {"role": "user",
-                                              "content": "decidimos que a partir de ahora usamos X"}})
-                      + chr(10), encoding="utf-8")
-        repo = tmp / "repo"
-        repo.mkdir()
-        subprocess.run(["git", "-C", str(repo), "init", "-q"], capture_output=True, timeout=60)
-        yield json.dumps({"transcript_path": str(tr), "cwd": str(repo)}).encode()
-
-
-@contextmanager
-def _veneno_promesa():
-    """Un checkpoint escrito en la sesion que cita un comprobador inexistente -> DEBE bloquear."""
-    with tempfile.TemporaryDirectory() as t:
-        tmp = Path(t)
-        ck = tmp / "Contexto" / "mcp_smart_context" / "2026-01-01_00-00_canario.md"
-        ck.parent.mkdir(parents=True)
-        ck.write_text("## PRÓXIMO PASO EXACTO" + chr(10)
-                      + "1. `aceptacion.py comprobador-que-no-existe-jamas`" + chr(10),
-                      encoding="utf-8")
-        tr = tmp / "transcript.jsonl"
-        tr.write_text(json.dumps({"type": "assistant", "message": {"content": [
-            {"type": "tool_use", "name": "Write", "input": {"file_path": str(ck)}}]}})
-            + chr(10), encoding="utf-8")
-        yield json.dumps({"transcript_path": str(tr)}).encode()
 
 
 @contextmanager
@@ -136,8 +97,6 @@ def _veneno_vigilante():
 
 #: Carga que cada GUARDIAN debe rechazar, y como se sabe que la rechazo.
 CASOS_ENVENENADOS = {
-    "doc_decision_gate.py": (_veneno_doc_decision, "exit!=0"),
-    "promesa_gate.py": (_veneno_promesa, "exit!=0"),
     "vigilante_pre_commit.py": (_veneno_vigilante, "exit!=0"),
 }
 

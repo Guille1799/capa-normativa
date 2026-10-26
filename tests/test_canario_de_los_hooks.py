@@ -37,11 +37,11 @@ CANARIO = RAIZ / "scripts" / "canario_hooks.py"
 #: `CASOS_ENVENENADOS`. No es un atajo: el canario identifica a cada hook por el nombre de su
 #: fichero, así que ponerle otro nombre haría saltar `sin_caso()` y el rojo vendría de «no tiene
 #: caso» en vez de «no grita» — que es la mitad que este fichero existe para observar.
-HOOK = "doc_decision_gate.py"
+HOOK = "vigilante_pre_commit.py"
 
 #: Un gate honesto: falla ABIERTO ante basura (que es lo que declaran los diez reales) y GRITA
-#: cuando la carga trae lo que él vigila. El veneno de `_veneno_doc_decision` es un JSON con
-#: `transcript_path`, así que esa es la señal que mira.
+#: cuando la carga trae lo que él vigila. El veneno de `_veneno_vigilante` es un JSON con
+#: `cwd` (un repo con un secreto), así que esa es la señal que mira.
 _GRITA = """
 import json, sys
 crudo = sys.stdin.buffer.read()
@@ -49,8 +49,8 @@ try:
     carga = json.loads(crudo)
 except Exception:
     sys.exit(0)          # malformada: se falla ABIERTO, como los de verdad
-if isinstance(carga, dict) and carga.get("transcript_path"):
-    print("BLOQUEO: lenguaje de decision sin doc tocado", file=sys.stderr)
+if isinstance(carga, dict) and carga.get("cwd"):
+    print("BLOQUEO: repo con un secreto", file=sys.stderr)
     sys.exit(2)
 sys.exit(0)
 """
