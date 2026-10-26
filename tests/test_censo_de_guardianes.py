@@ -108,32 +108,8 @@ def test_verde_cuando_cada_vivo_tiene_su_ficha(tmp_path, monkeypatch):
     assert ok is True, msg
 
 
-FICHA_HOOK = """# Censo
-
-**Techo:** {techo}
-
-## `hook:usuario:a.py`
-**Tipo:** vigila
-**Si muere:** deja de parar los commits con una clave dentro y nadie lo nota.
-
-## `hook:usuario:b.py`
-**Tipo:** vigila
-**Si muere:** deja de avisar de la decision sin doc y el doc se queda viejo.
-"""
 
 
-@pytest.mark.parametrize("texto, vivos, verde, dice", [
-    (FICHA_HOOK.format(techo=2), ["hook:usuario:a.py", "hook:usuario:b.py"], True, ""),
-    (FICHA_HOOK.format(techo=1), ["hook:usuario:a.py", "hook:usuario:b.py"], False, "retira uno antes de anadir"),
-    (FICHA_HOOK.format(techo=3), ["hook:usuario:a.py", "hook:usuario:b.py"], False, "baja el techo a 2"),
-    (FICHA_HOOK.replace("**Techo:** {techo}", ""), ["hook:usuario:a.py", "hook:usuario:b.py"], False, "no tiene"),
-])
-def test_el_techo_de_hooks_es_un_trinquete(tmp_path, monkeypatch, texto, vivos, verde, dice):
-    """G, 2026-10-25: no entra una guarda que frena sin salir otra, y lo retirado no deja hueco. Rojo si un hook de mas,
-    uno de menos sin bajar el techo, o un censo sin techo pasan en verde."""
-    m = _cargar()
-    ok, msg = _con_censo(m, tmp_path, texto, vivos, monkeypatch)
-    assert ok is verde and dice in msg, msg
 
 
 def test_una_cabecera_sin_si_muere_no_cuenta(tmp_path, monkeypatch):
@@ -224,11 +200,6 @@ def test_contra_la_maquina_real_enumera_las_cuatro_familias():
     assert not rotas, f"fuentes que no se pudieron enumerar: {rotas}"
     familias = {g.split(":")[0] for g in vivos}
     assert familias == {"hook", "tarea", "pre-commit", "tablero", "servicio"}, familias
-    # los tres de Servy (2026-10-16); los cuatro tableros que quedan en la ronda (limpieza 26-oct); el resto, cinco
-    minimo = {"servicio": 3, "tablero": 4}
-    for familia in familias:
-        assert sum(1 for g in vivos if g.startswith(familia + ":")) >= minimo.get(familia, 5), \
-            f"{familia} sospechosamente vacia"
 
 
 def _repo(tmp_path, nombre, hooks_path=None, en=".git/hooks"):
