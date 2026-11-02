@@ -173,13 +173,13 @@ def test_verde_solo_cuando_todas_las_tuyas_viven(monkeypatch):
 
 @pytest.mark.maquina
 def test_contra_la_maquina_real_la_pregunta_se_puede_hacer():
-    """Sin fixtures. No exige que estén vivos —hoy 8 no lo están— sino que la pregunta se pueda
-    hacer: si esto revienta, el comprobador no protege de nada."""
+    """Sin fixtures. No exige que estén vivos ni cuántas tareas hay (depende de la máquina), sino
+    que la pregunta se pueda hacer: si esto revienta, el comprobador no protege de nada."""
     m = _cargar()
     filas = m._censo.tareas_detalladas()
     assert filas, "el Programador no devolvio tareas"
     mias = [t for t in filas if m._es_tuya(t)]
-    assert len(mias) >= 10, f"solo {len(mias)} tareas propias: el filtro se ha vuelto loco"
+    assert mias, "ninguna tarea propia entre las del Programador: el filtro se ha vuelto loco"
 
 
 # --- no arrancar tampoco es gritar ------------------------------------------
