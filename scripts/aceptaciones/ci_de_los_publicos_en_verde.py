@@ -13,7 +13,7 @@ Y lo que fallaba no era grave —dos tests que sólo pasaban en Windows y uno at
 
 Los tableros SÍ se leen: hay una ronda diaria y un aviso al arrancar cualquier sesión. La CI no
 tenía ni una cosa ni la otra. Detectaba, y su resultado no llegaba a nadie — el mismo hueco entre
-**detección** y **entrega** que recoge `docs/decisiones/QUE_INTERRUMPE_Y_QUE_ESPERA_2026-08-29.md`.
+**detección** y **entrega** que recoge `archivo/docs/decisiones/QUE_INTERRUMPE_Y_QUE_ESPERA_2026-08-25.md`.
 
 Este comprobador es el puente: mete el resultado de la CI en el sitio que sí se mira.
 

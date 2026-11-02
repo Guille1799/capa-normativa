@@ -65,7 +65,7 @@ No es una sutileza: es exactamente lo que falló. El reindexado reventó a las 1
 vigila corre en la **ronda diaria**, así que el rojo se quedó esperando a la mañana siguiente. Se
 descubrió a las 19:30 mirando a mano.
 
-Por la regla de [QUE_INTERRUMPE_Y_QUE_ESPERA](QUE_INTERRUMPE_Y_QUE_ESPERA_2026-08-25.md) —*«lo que
+Por la regla de [QUE_INTERRUMPE_Y_QUE_ESPERA](../../archivo/docs/decisiones/QUE_INTERRUMPE_Y_QUE_ESPERA_2026-08-25.md) —*«lo que
 bloquea que me interrumpa»*— un guardián muerto **bloquea**, así que su vigilancia no puede vivir en
 un ciclo de 24 h.
 

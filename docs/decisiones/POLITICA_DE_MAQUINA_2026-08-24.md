@@ -1,3 +1,5 @@
+> **Sin activar a 2-nov-2026.** El managed-settings real solo tiene denies; esta política no está aplicada.
+
 # Cerrar el CVE de verdad — la política de máquina, preparada y sin activar
 
 **Fecha:** 2026-08-24 · **Estado:** LISTO PARA ACTIVAR · **Lo activa G**, no un agente
