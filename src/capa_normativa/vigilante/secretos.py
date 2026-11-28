@@ -34,7 +34,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from .versionados import versionados
+from .versionados import versionados, textos_indice
 from .hallazgo import Hallazgo
 
 #: Solo prefijos publicados por sus emisores. Precisión sobre cobertura, a propósito.
@@ -93,19 +93,23 @@ def _ficheros_versionados(repo: Path) -> list[Path]:
     return [p for p in repo.rglob("*") if p.is_file()]
 
 
-def revisar_secretos(repo: Path | str) -> list[Hallazgo]:
+def revisar_secretos(repo: Path | str, *, indice: bool = False) -> list[Hallazgo]:
     """Un hallazgo por línea versionada con forma de credencial.
 
     El valor del secreto **no aparece** en el hallazgo: solo fichero, línea y patrón.
     """
-    repo = Path(repo)
+    repo = Path(repo).resolve() if indice else Path(repo)
     hallazgos: list[Hallazgo] = []
-    for p in _ficheros_versionados(repo):
+    contenido = textos_indice(
+        repo, lambda p: not _EXCLUIR.intersection(p.relative_to(repo.resolve()).parts)
+        and p.suffix.lower() not in _BINARIO,
+    ) if indice else None
+    for p in (contenido if indice else _ficheros_versionados(repo)):
         s = str(p)
         if _EXCLUIR.intersection(p.parts) or p.suffix.lower() in _BINARIO:
             continue
         try:
-            texto = p.read_text(encoding="utf-8-sig", errors="replace")
+            texto = contenido[p] if indice else p.read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             continue
         if "\x00" in texto[:4096]:  # binario sin extensión conocida

@@ -11,7 +11,7 @@ import ast
 import subprocess
 from pathlib import Path
 
-from .versionados import versionados
+from .versionados import versionados, textos_indice
 from .hallazgo import Hallazgo
 
 # Comparación por COMPONENTE de ruta (`p.parts`), no por subcadena: `".git" in str(p)` casaba
@@ -35,11 +35,15 @@ def _ficheros_py(repo: Path) -> list[Path]:
     return [p for p in repo.rglob("*.py") if not _EXCLUIR.intersection(p.parts)]
 
 
-def revisar_sintaxis(repo: Path | str) -> list[Hallazgo]:
+def revisar_sintaxis(repo: Path | str, *, indice: bool = False) -> list[Hallazgo]:
     """Devuelve un hallazgo por fichero versionado que no parsea."""
-    repo = Path(repo)
+    repo = Path(repo).resolve() if indice else Path(repo)
     hallazgos: list[Hallazgo] = []
-    for p in _ficheros_py(repo):
+    contenido = textos_indice(
+        repo, lambda p: p.suffix == ".py"
+        and not _EXCLUIR.intersection(p.relative_to(repo.resolve()).parts),
+    ) if indice else None
+    for p in (contenido if indice else _ficheros_py(repo)):
         if _EXCLUIR.intersection(p.parts):
             continue
         try:
@@ -50,7 +54,7 @@ def revisar_sintaxis(repo: Path | str) -> list[Hallazgo]:
             # «ast.parse tiene 0 FP por construcción» es falsa: los tiene 0 solo si lees el
             # fichero como lo lee Python. Defendido por
             # `test_un_BOM_no_es_un_error_de_sintaxis` — el caso rojo real, no inventado.
-            fuente = p.read_text(encoding="utf-8-sig", errors="replace")
+            fuente = contenido[p] if indice else p.read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             continue
         try:

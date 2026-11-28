@@ -30,6 +30,7 @@ años en silencio.
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 import subprocess
 from pathlib import Path
 
@@ -75,3 +76,54 @@ def versionados(repo: Path, patron: str | None = None) -> list[Path] | None:
     # Cinturón: una lista envenenada da rutas inexistentes. Mejor escanear menos que escanear
     # fantasmas y llamarlo «limpio».
     return [p for p in rutas if p.exists()] or None
+
+
+def textos_indice(repo: Path, incluir: Callable[[Path], bool]) -> dict[Path, str]:
+    """Read regular-file blobs from the commit index, never the working tree.
+
+    Object IDs pin one index snapshot. Batch reading avoids a process per file.
+    Git failures and unresolved entries propagate; an empty index is valid.
+    """
+    repo = repo.resolve()
+    env = entorno_limpio()
+    # Git can supply a temporary index for commit -a/--only. Honor it only
+    # for this checkout, not when a hook inspects an unrelated repository.
+    index = os.environ.get("GIT_INDEX_FILE")
+    if index and Path.cwd().resolve() == repo:
+        env["GIT_INDEX_FILE"] = str(Path(index).resolve())
+    entries = subprocess.run(
+        ["git", "-C", str(repo), "ls-files", "--stage", "-z"],
+        env=env, capture_output=True, check=True, timeout=120,
+    ).stdout
+    selected = []
+    for entry in entries.split(b"\0"):
+        if not entry:
+            continue
+        metadata, name = entry.split(b"\t", 1)
+        mode, oid, stage = metadata.split()
+        if stage != b"0":
+            raise RuntimeError("Unresolved index entries; staged scan could not complete")
+        path = repo / name.decode("utf-8", "surrogateescape")
+        if mode in (b"100644", b"100755") and incluir(path):
+            selected.append((path, oid))
+    if not selected:
+        return {}
+    output = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "--batch"],
+        input=b"".join(oid + b"\n" for _, oid in selected), env=env,
+        capture_output=True, check=True, timeout=120,
+    ).stdout
+    result = {}
+    offset = 0
+    for path, expected in selected:
+        end = output.find(b"\n", offset)
+        header = output[offset:end].split() if end >= 0 else []
+        if len(header) != 3 or header[0] != expected or header[1] != b"blob":
+            raise RuntimeError("Git did not return the requested staged blob")
+        size = int(header[2])
+        start = end + 1
+        if len(output) < start + size + 1 or output[start + size:start + size + 1] != b"\n":
+            raise RuntimeError("Incomplete staged blob from Git")
+        result[path] = output[start:start + size].decode("utf-8-sig", "replace")
+        offset = start + size + 1
+    return result

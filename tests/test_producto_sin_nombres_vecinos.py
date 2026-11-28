@@ -30,6 +30,7 @@ El gate real es local, donde los vecinos existen. En CI queda como skip declarad
 información: nadie puede leer el verde de CI como «comprobado».
 """
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -51,15 +52,33 @@ def _es_repo(d: Path) -> bool:
     return (d / ".git").exists()
 
 
+def _repositorio(d: Path) -> Path | None:
+    """El directorio git COMÚN de `d`: el mismo para un checkout y todos sus worktrees."""
+    try:
+        r = subprocess.run(["git", "-C", str(d), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return Path(r.stdout.strip()).resolve() if r.returncode == 0 and r.stdout.strip() else None
+
+
 def _vecinos() -> list[str]:
-    """Nombres de los repos hermanos de este. Vacío si no se pueden enumerar."""
+    """Nombres de los repos hermanos de este. Vacío si no se pueden enumerar.
+
+    Un worktree de ESTE repo no es un vecino: es el mismo proyecto en otra carpeta. Sin esto, el test daba dos
+    colores según dónde se lanzara: verde en el checkout principal y 15 «vecinos» en un worktree suyo, porque el
+    checkout principal es una carpeta hermana con el nombre del propio paquete. Si git no contesta, la carpeta
+    se queda como vecina (en la duda, se mira más, no menos).
+    """
     try:
         candidatos = [d for d in RAIZ.parent.iterdir() if d.is_dir()]
     except OSError:
         return []
+    propio = _repositorio(RAIZ)
     return sorted(
         d.name for d in candidatos
         if d.name != RAIZ.name and not d.name.startswith(".") and _es_repo(d)
+        and (propio is None or _repositorio(d) != propio)
     )
 
 
@@ -120,3 +139,19 @@ def test_el_gate_muerde_y_no_grita_por_todo(tmp_path):
         "el detector no caza un nombre que esta literalmente ahi: su verde no significa nada")
     assert not _buscar(tmp_path, ["nombre-que-no-aparece-en-ningun-sitio"], tmp_path), (
         "el detector encuentra algo que NO esta: grita por todo, y eso tambien es inutil")
+
+
+def test_un_worktree_del_propio_repo_no_es_un_vecino_y_un_repo_ajeno_si(tmp_path, monkeypatch):
+    """Repos de verdad: desde un worktree, el checkout principal (la misma historia) no cuenta como vecino; un repo
+    ajeno al lado, sí. Antes salían los dos, y el test daba un color en el checkout y otro en su worktree."""
+    def git(*a, cwd=tmp_path):
+        r = subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
+        assert r.returncode == 0, r.stderr
+    principal, ajeno = tmp_path / "principal", tmp_path / "ajeno"
+    for d in (principal, ajeno):
+        d.mkdir()
+        git("init", "-q", cwd=d)
+        git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "x", cwd=d)
+    git("worktree", "add", "-q", str(tmp_path / "su-worktree"), cwd=principal)
+    monkeypatch.setattr(__import__(__name__), "RAIZ", tmp_path / "su-worktree")
+    assert _vecinos() == ["ajeno"]

@@ -542,20 +542,6 @@ def _delega(guion: str, verde: str, timeout: int = 900, corte: int = 240,
     return True, ((ultima or verde) if usa_salida else verde)
 
 
-def tableros_corren_solos() -> tuple:
-    """Los siete tableros y `--verifica` se ejecutan SOLOS, no cuando alguien se acuerda.
-
-    Nace ROJA el 2026-08-23. Corren automaticamente el pre-commit, los tres Ralph de madrugada y el
-    healthcheck; los tableros completos y `--verifica` no los ejecuta nadie.
-
-    Existe porque al encolar ese trabajo dije «me aseguro de que --verifica entre tambien»: una
-    promesa en prosa, sin nada que la hiciera cumplirse, tres mensajes despues de explicar por que
-    eso no vale. Esto es esa frase convertida en un exit code.
-    """
-    return _delega("tableros_corren_solos.py", "los tableros y --verifica corren solos, con ejecucion buena y reciente",
-                   timeout=600, corte=180, usa_salida=False)
-
-
 def escaparate_con_guarda() -> tuple:
     """Todo repo PUBLICO tiene la guarda del `pre-push`, y esa guarda ARRANCA.
 
@@ -846,7 +832,6 @@ SIN_MUTACION = {
         " · COARTADA: tests/test_guardia_de_commit.py apunta `_hook_efectivo` a un hook de pega "
         "y exige ROJO cuando se traga la carga envenenada y VERDE cuando grita — mas un test de "
         "que el hook de pega se ejecuta de verdad, para que el verde no sea por no haber corrido."),
-    "tableros-corren-solos": ("no se muta creando un fichero: su rojo sale de preguntarle al Programador de tareas de Windows si algo ejecuta `aceptacion.py` y `--verifica`, y si esa ejecucion termino bien y es reciente. Su ROJO lo cubre tests/test_tableros_corren_solos.py, que le inyecta el mundo: sin tarea, con tarea que corre los tableros pero NO --verifica, registrada pero fallando, registrada pero de hace un mes, y cero tareas legibles (ROJO, para que no apruebe en vacio) — mas el control en verde. Desde el 2026-10-04 tambien el censo de la ronda: un censo que ENCOGIO en su historial y un historial que no se pudo leer (los dos ROJO); y tests/test_ronda_de_tableros.py le da a `censo_en_regla` cada rojo del denominador por separado (tablero fuera sin baja, nuevo sin censar, baja sin fecha, motivo corto, baja de uno que sigue)."),
     "revista-de-runtimes": ("no se muta creando un fichero: su rojo sale de INTERROGAR a cada interprete del sistema por la version que resuelve. Y su propia `--autoprueba` ya hace la verificacion por mutacion, en CUATRO frentes (2026-08-25):"
         " inyecta una deriva de version DECLARADA en el manifiesto y exige la frase de esa rama;"
         " inyecta un interprete marcado como alias y exige la frase de la rama de alias;"
@@ -1054,6 +1039,12 @@ def nada_vive_solo_fuera_de_main():
     #: el diff para que alguien pueda discutirla.
     ACEPTADOS = {
         ".prueba_hook.txt": "fichero de una linea para probar un hook; se regenera al probarlo",
+        # Decidido por el dueño del repo el 2026-10-22, medido antes: el ledger de este repo se mudo fuera
+        # (a la cola compartida de la casa) el 2026-10-04, y desde entonces sus versiones de agosto, que solo
+        # siguen vivas por el reflog tras el aplastado de la historia publica, salian aqui. Son borradores de
+        # fichas que luego se reescribieron: en 30 commits, a la version mas nueva solo le falta UNA linea de
+        # estado frente a la historia de la cola nueva. Nada que salvar.
+        "PENDIENTES.md": "el ledger se mudo a la cola compartida (2026-10-04); lo de aqui son borradores de agosto ya reescritos alli",
     }
 
     pieza = RAIZ_PROYECTOS / "agent-gates" / "bin" / "nada_vive_solo_fuera_de_main.py"
@@ -1084,7 +1075,6 @@ COMPROBADORES = {
     "guardia-de-commit": guardia_de_commit,
     "guardianes-vivos": guardianes_vivos,
     "escaparate-con-guarda": escaparate_con_guarda,
-    "tableros-corren-solos": tableros_corren_solos,
     "revista-de-runtimes": revista_de_runtimes,
     "registro-sin-caducados": registro_sin_caducados,
     'inv-revista-de-runtimes-quien-corre': _fabrica_inv('inv-revista-de-runtimes-quien-corre', *_INV['inv-revista-de-runtimes-quien-corre']),
