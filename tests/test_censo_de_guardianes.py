@@ -193,13 +193,13 @@ def test_un_encabezado_de_seccion_no_es_una_ficha(tmp_path, monkeypatch):
 
 
 @pytest.mark.maquina
-def test_contra_la_maquina_real_enumera_las_cuatro_familias():
+def test_contra_la_maquina_real_enumera_sus_familias():
     """Sin fixtures: si aquí sale una familia a cero, la fuente se rompió."""
     m = _cargar()
     vivos, rotas = m.guardianes()
     assert not rotas, f"fuentes que no se pudieron enumerar: {rotas}"
     familias = {g.split(":")[0] for g in vivos}
-    assert familias == {"hook", "tarea", "pre-commit", "tablero", "servicio"}, familias
+    assert familias == {"hook", "tarea", "pre-commit", "servicio"}, familias
 
 
 def _repo(tmp_path, nombre, hooks_path=None, en=".git/hooks"):

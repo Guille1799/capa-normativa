@@ -68,3 +68,7 @@ omit = ["scripts/cobertura.py"]
 [tool.coverage.report]
 skip_covered = true
 show_missing = true
+
+# archivo/ guarda lo retirado (sus tests incluidos): no se ejecuta.
+[tool.pytest.ini_options]
+testpaths = ["tests"]

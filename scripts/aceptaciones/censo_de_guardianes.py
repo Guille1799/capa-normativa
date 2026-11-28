@@ -217,31 +217,6 @@ def _pre_commit_de(repo: Path) -> str | None:
     return f"pre-commit:{repo.name}"
 
 
-def _tableros_de_la_ronda() -> list[str]:
-    """Los tableros que la ronda EJECUTA, preguntandoselo a ella.
-
-    Descubrirlos por mi cuenta daba dos algoritmos para una sola pregunta, y ya divergian: el mio
-    se dejaba los de `ponerse_wenorro` y `pw-ralph` (viven en `backend/scripts/`) y metia cinco
-    copias de JobHunter que la ronda excluye a proposito. Un tablero que nadie ejecuta solo no es
-    un guardian: lo que arranca solo es la tarea `ronda-de-tableros`, y estos son su contenido —
-    pero cada uno puede pudrirse por separado, asi que cada uno tiene ficha.
-    """
-    import importlib.util
-    guion = Path(__file__).resolve().parent.parent / "ronda_de_tableros.py"
-    if not guion.exists():
-        raise FuenteRota(f"no existe {guion}")
-    try:
-        spec = importlib.util.spec_from_file_location("ronda_para_el_censo", str(guion))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        tableros = mod._TABLEROS
-    except Exception as e:  # noqa: BLE001
-        raise FuenteRota(f"no se pudo leer la lista de la ronda: {e}") from e
-    if not tableros:
-        raise FuenteRota("la ronda no declara ningun tablero")
-    return [f"tablero:{nombre}" for nombre, _sub, _py in tableros]
-
-
 def guardianes() -> tuple[list[str], list[str]]:
     """Todos los guardianes vivos, y las fuentes que no se pudieron enumerar."""
     ids: list[str] = []
@@ -266,11 +241,6 @@ def guardianes() -> tuple[list[str], list[str]]:
 
     except FuenteRota as e:
         rotas.append(f"repos: {e}")
-
-    try:
-        ids += _tableros_de_la_ronda()
-    except FuenteRota as e:
-        rotas.append(f"tableros: {e}")
 
     return sorted(set(ids)), rotas
 

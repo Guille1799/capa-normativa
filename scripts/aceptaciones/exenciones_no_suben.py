@@ -122,7 +122,8 @@ BASELINE = Path(__file__).resolve().parent / "exenciones_baseline.json"
 #: y por eso no se muta plantando un fichero. Entra DETRAS de su test, `tests/test_ci_sin_frenazo.py`,
 #: que le falsifica `gh` y lo ve cambiar de color; el numero se mueve el ultimo. Subida aprobada por G
 #: al elegir este sitio («junto a la promesa de ci en verde»), con la subida dicha en la opcion.
-TOPE = int(os.environ.get("CN_TOPE_EXENCIONES") or 36)
+#: 2026-11-28, 36 -> 35. Sale `tableros-corren-solos` con la ronda de tableros retirada (archivo/).
+TOPE = int(os.environ.get("CN_TOPE_EXENCIONES") or 35)
 
 #: Las dos formas que puede tener una coartada hoy. El vocabulario obliga a clasificar: una entrada
 #: sin clase reconocida es una exención que nadie ha mirado.
