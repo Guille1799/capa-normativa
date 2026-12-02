@@ -65,10 +65,11 @@ def _repositorio(d: Path) -> Path | None:
 #: Repos hermanos cuyo nombre es una palabra corriente del idioma: no cuentan como vecinos.
 #:
 #: MEDIDO el 2026-12-02: `src/` tenía 13 coincidencias con «contenido» (variables `contenido`, «no como
-#: contenido», «de contenido»), ninguna nombraba el proyecto hermano `contenido`; es español normal. Renombrar
+#: contenido», «de contenido») y 1 con «casa» («los 22 repos de la casa»); ninguna nombraba el proyecto hermano,
+#: es español normal. Renombrar
 #: palabras corrientes en `src/` sería absurdo y volvería a pasar. Este fichero no viaja en el wheel, así que
 #: escribir la palabra aquí no es la fuga que persigue el test.
-_PALABRAS_CORRIENTES = {"contenido"}
+_PALABRAS_CORRIENTES = {"contenido", "casa"}
 
 
 def _vecinos() -> list[str]:
