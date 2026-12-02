@@ -99,19 +99,6 @@ _REPOS = ("capa-normativa", "mcp_smart_context", "eu-political-observatory",
 #: ⚠️ Lo que NO vale aquí es «son distintos y ya». Hace falta decir **por qué las dos versiones son
 #: correctas**, o si una lo es y la otra no, arreglarla en vez de apuntarla.
 _DIVERGENCIAS_ACEPTADAS = {
-    "_verifica": (
-        "la misma invariante, en dos sitios distintos y a proposito. mcp_smart_context la mete "
-        "DENTRO del gate: `_verifica` exige que el motivo de cada exencion nombre un .py que "
-        "exista. capa-normativa la saca a la SUITE, y mas estricta — `tests/"
-        "test_coartada_de_los_no_mutables.py` la parte en tres exigencias (que nombre una "
-        "coartada, que la coartada EXISTA, y que HABLE del mecanismo que cubre) y ademas vigila "
-        "que la lista no nombre fantasmas ni la cuenta salga negativa. "
-        "Portar la version de mcp aqui duplicaria una guarda que ya esta, y en el sitio donde se "
-        "ejecuta con todo lo demas. Medido el 2026-08-29: de las 31 exenciones de capa-normativa, "
-        "la comprobacion de mcp tumbaria UNA (`revista-de-runtimes`, cuya coartada es una "
-        "autoprueba dentro del propio guion y no un fichero .py), y las de capa-normativa la dan "
-        "por buena a proposito."
-    ),
     "main": (
         "capa-normativa imprime con un ✅ las promesas ya CUMPLIDAS y retiradas del tablero, para "
         "que retirar una no sea lo mismo que borrarla. Los otros repos no tienen esa diferencia "

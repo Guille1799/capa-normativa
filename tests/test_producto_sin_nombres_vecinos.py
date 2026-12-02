@@ -62,6 +62,15 @@ def _repositorio(d: Path) -> Path | None:
     return Path(r.stdout.strip()).resolve() if r.returncode == 0 and r.stdout.strip() else None
 
 
+#: Repos hermanos cuyo nombre es una palabra corriente del idioma: no cuentan como vecinos.
+#:
+#: MEDIDO el 2026-12-02: `src/` tenía 13 coincidencias con «contenido» (variables `contenido`, «no como
+#: contenido», «de contenido»), ninguna nombraba el proyecto hermano `contenido`; es español normal. Renombrar
+#: palabras corrientes en `src/` sería absurdo y volvería a pasar. Este fichero no viaja en el wheel, así que
+#: escribir la palabra aquí no es la fuga que persigue el test.
+_PALABRAS_CORRIENTES = {"contenido"}
+
+
 def _vecinos() -> list[str]:
     """Nombres de los repos hermanos de este. Vacío si no se pueden enumerar.
 
@@ -77,7 +86,8 @@ def _vecinos() -> list[str]:
     propio = _repositorio(RAIZ)
     return sorted(
         d.name for d in candidatos
-        if d.name != RAIZ.name and not d.name.startswith(".") and _es_repo(d)
+        if d.name != RAIZ.name and d.name not in _PALABRAS_CORRIENTES and not d.name.startswith(".")
+        and _es_repo(d)
         and (propio is None or _repositorio(d) != propio)
     )
 
