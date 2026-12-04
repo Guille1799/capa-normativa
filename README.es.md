@@ -358,6 +358,55 @@ Tres reglas lo sujetan, para que el campo nuevo no sea una etiqueta libre:
   número que no sostiene nadie. Si una banda del sujeto sí puede obligar y otra no, **son dos
   normas con `when` disjuntos**, una declarando `null` donde gobierna la otra.
 
+## Gobierno del dato: de dónde sale cada valor
+
+Es la misma disciplina que el gobierno del dato pide a los datos de un sistema de IA, aplicada a
+las reglas de un programa: cada número dice de dónde sale, qué supone y cuándo hay que volver a
+mirarlo.
+
+- **Linaje.** `resolve()` no devuelve un número suelto: devuelve el valor, la evidencia que lo
+  respalda (`evidence`), lo fuerte que es (`certainty`) y si contestó una rama específica o el
+  comodín (`is_fallback`). Cada entrada de evidencia cita su fuente y lo que dice literalmente.
+- **Supuestos declarados.** Un número sin fuente entra con `certainty: sin_respaldo` y una
+  `provenance_note` que dice de dónde salió. Lo débil caduca: una norma bajo el umbral de
+  certeza débil exige `expires`, y al pasar esa fecha el registro no carga.
+- **Huecos visibles.** Lo que no tiene respaldo queda marcado como tal, rama a rama, en vez de
+  esconderse en el código.
+
+Por ejemplo, la norma mixta de los tests (`tests/test_procedencia_por_rama.py`):
+
+```yaml
+- slug: mixta
+  title: una rama respaldada, otra convención
+  status: vigente
+  strength: condicional
+  certainty: sin_respaldo          # la de su rama más débil
+  expires: "2030-01-01"            # obligatoria: es débil
+  branches:
+    - when: {mode: alfa}
+      value: 3
+      evidence: [EV-A]             # «Autor A 2021»: «vale 3 en modo alfa»
+      certainty: moderada
+    - when: {mode: any}
+      value: 9
+      certainty: sin_respaldo
+      provenance_note: "convención del motor: es lo que hacía el código, sin fuente"
+```
+
+Cruzada con el art. 10.2 del [Reglamento (UE) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+(Reglamento de IA), que pide prácticas de gobierno del dato sobre:
+
+| Art. 10(2) | En la norma |
+|---|---|
+| (b) «data collection processes and the origin of data» | `evidence: [EV-A]` y la cita de esa entrada |
+| (d) «the formulation of assumptions, in particular with respect to the information that the data are supposed to measure and represent» | la `provenance_note` de la rama sin fuente |
+| (h) «the identification of relevant data gaps or shortcomings that prevent compliance with this Regulation, and how those gaps and shortcomings can be addressed» | `certainty: sin_respaldo` en la rama y en la norma, y `expires`, que obliga a revisarla |
+
+**Límite.** Es una analogía, no una aplicación: capa-normativa no es una herramienta de
+cumplimiento del Reglamento ni gobierna datos de entrenamiento. Su vocabulario de certeza
+viene de GRADE y sus normas suelen ser de nutrición o entrenamiento. Lo que comparte con el
+art. 10 es la disciplina: que cada valor diga de dónde sale.
+
 ## Estructura
 
 **El registro** lee tres ficheros del directorio que le pases:

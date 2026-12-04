@@ -372,6 +372,57 @@ Three rules hold this in place, so the new field cannot become a free-floating l
   obedience to a number nobody actually backs. If one band of the subject really can be
   binding and another cannot, **that is two norms with disjoint `when` clauses**, one
   declaring `null` where the other governs.
+## Data governance: where each value comes from
+
+This is the discipline that data governance asks of an AI system's data, applied to the rules
+of a program: every number says where it comes from, what it assumes, and when it has to be
+looked at again.
+
+- **Lineage.** `resolve()` does not return a bare number: it returns the value, the evidence
+  behind it (`evidence`), how strong that evidence is (`certainty`) and whether a specific
+  branch or the wildcard answered (`is_fallback`). Each evidence entry cites its source and
+  what the source literally says.
+- **Declared assumptions.** A number with no source enters with `certainty: sin_respaldo` and a
+  `provenance_note` saying where it came from. Weak values expire: a norm below the
+  weak-certainty threshold must carry `expires`, and once that date passes the registry does
+  not load.
+- **Visible gaps.** What has no backing is marked as such, branch by branch, instead of hiding
+  in the code.
+
+For example, the mixed norm from the tests (`tests/test_procedencia_por_rama.py`):
+
+```yaml
+- slug: mixta
+  title: una rama respaldada, otra convención
+  status: vigente
+  strength: condicional
+  certainty: sin_respaldo          # that of its weakest branch
+  expires: "2030-01-01"            # mandatory: it is weak
+  branches:
+    - when: {mode: alfa}
+      value: 3
+      evidence: [EV-A]             # "Autor A 2021": "vale 3 en modo alfa"
+      certainty: moderada
+    - when: {mode: any}
+      value: 9
+      certainty: sin_respaldo
+      provenance_note: "convención del motor: es lo que hacía el código, sin fuente"
+```
+
+Read against Article 10(2) of [Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+(the AI Act), which requires data governance practices concerning:
+
+| Art. 10(2) | In the norm |
+|---|---|
+| (b) "data collection processes and the origin of data" | `evidence: [EV-A]` and that entry's citation |
+| (d) "the formulation of assumptions, in particular with respect to the information that the data are supposed to measure and represent" | the `provenance_note` of the unsourced branch |
+| (h) "the identification of relevant data gaps or shortcomings that prevent compliance with this Regulation, and how those gaps and shortcomings can be addressed" | `certainty: sin_respaldo` on the branch and the norm, and `expires`, which forces a review |
+
+**Limit.** This is an analogy, not an application: capa-normativa is not an AI Act compliance
+tool and does not govern training data. Its certainty vocabulary comes from GRADE, and its
+norms are usually about nutrition or exercise training. What it shares with Article 10 is the
+discipline: every value says where it comes from.
+
 ## Structure
 
 **The registry** reads three files from whatever directory you pass it:
