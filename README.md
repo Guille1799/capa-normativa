@@ -1,5 +1,7 @@
 # capa-normativa
 
+> **Status:** frozen at v0.17.0. Kept as a portfolio piece; it no longer receives changes.
+
 [![CI](https://github.com/Guille1799/capa-normativa/actions/workflows/ci.yml/badge.svg)](https://github.com/Guille1799/capa-normativa/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10 | 3.12 | 3.14](https://img.shields.io/badge/python-3.10%20%7C%203.12%20%7C%203.14-blue.svg)](https://github.com/Guille1799/capa-normativa/blob/main/.github/workflows/ci.yml)
